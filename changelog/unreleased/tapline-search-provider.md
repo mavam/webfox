@@ -1,0 +1,21 @@
+---
+title: Tapline search provider
+type: feature
+authors:
+  - bibbycodes
+created: 2026-12-01T12:00:00.000000Z
+---
+
+You can now use a Tapline API key for web search through the existing CLI,
+TypeScript library, and Pi `web_search` tool. Set `TAPLINE_API_KEY` or configure
+`providers.tapline.credentials.api`, then select it:
+
+```sh
+web search "Node.js release notes" --provider tapline --freshness past_month
+web config default search tapline
+```
+
+Tapline returns Brave web results and can filter by country, language,
+safe-search level, and freshness.
+
+No defaults change unless you select Tapline.

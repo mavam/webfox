@@ -21,6 +21,7 @@ export const PROVIDER_IDS = [
   "serpbase",
   "serper",
   "sofya",
+  "tapline",
   "tavily",
   "valyu",
   "youcom",

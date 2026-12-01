@@ -445,6 +445,25 @@ You.com SDK's camelCase names. Selecting You.com as the search default exposes
 these options through the existing `web_search` Pi tool; no separate tool is
 needed.
 
+## Tapline
+
+Supports search. Set `TAPLINE_API_KEY`, or configure
+`providers.tapline.credentials.api` with a credential source. No defaults change
+unless you select Tapline.
+
+```sh
+web search "Node.js release notes" --provider tapline --freshness past_month
+web config default search tapline
+```
+
+Search returns [Brave](https://search.brave.com) web results through
+[Tapline](https://tapline.sh) and caps `maxResults` at 20. Native options
+include `country` (two-letter code such as `us` or `de`), `search_language`,
+`safe_search` (`strict`, `moderate`, or `off`), `freshness` (`any`, `past_day`,
+`past_week`, `past_month`, or `past_year`), and `spellcheck`. Each call spends
+credits. The [endpoint reference](https://api.tapline.sh/openapi.json) lists the
+cost of each call. The balance check (`/v1/account/credits`) is free.
+
 ## Tavily
 
 Supports search and page extraction. Set `TAVILY_API_KEY`.

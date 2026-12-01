@@ -141,6 +141,7 @@ Use different providers for different tasks:
 | [SerpBase]   |   ✔︎    |          |        |          |
 | [Serper]     |   ✔︎    |          |        |          |
 | [Sofya]      |   ✔︎    |    ✔︎     |   ✔︎    |    ✔︎     |
+| [Tapline]    |   ✔︎    |          |        |          |
 | [Tavily]     |   ✔︎    |    ✔︎     |        |          |
 | [Valyu]      |   ✔︎    |    ✔︎     |   ✔︎    |    ✔︎     |
 | [You.com]    |   ✔︎    |          |        |          |
@@ -160,6 +161,7 @@ Use different providers for different tasks:
 [SerpBase]: ./docs/provider.md#serpbase
 [Serper]: ./docs/provider.md#serper
 [Sofya]: ./docs/provider.md#sofya
+[Tapline]: ./docs/provider.md#tapline
 [Tavily]: ./docs/provider.md#tavily
 [Valyu]: ./docs/provider.md#valyu
 [You.com]: ./docs/provider.md#youcom
