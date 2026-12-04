@@ -25,6 +25,15 @@ export const adapter = {
     config: HttpProvider,
     context: ProviderContext,
   ): Promise<SearchResponse> {
+    const options = request.options ?? {};
+    // Tool schemas cannot portably express dependent fields, so reject a
+    // half-open range before the request.
+    if ((options.date_from === undefined) !== (options.date_to === undefined)) {
+      throw new WebfoxError(
+        "INVALID_INPUT",
+        "Tapline search needs both date_from and date_to for a published-date range.",
+      );
+    }
     const apiKey = requireApiKey(config, "api", "Tapline search");
     const url = new URL(
       joinUrl(config.baseUrl ?? DEFAULT_BASE_URL, "v1/brave-search/search"),
@@ -32,7 +41,7 @@ export const adapter = {
     url.searchParams.set("query", request.query);
     // The runtime validates options against the definition's closed schema,
     // whose scalar properties map one-to-one to query parameters.
-    for (const [key, value] of Object.entries(request.options ?? {})) {
+    for (const [key, value] of Object.entries(options)) {
       if (value !== undefined) url.searchParams.set(key, String(value));
     }
 

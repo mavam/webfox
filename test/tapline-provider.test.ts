@@ -78,7 +78,14 @@ describe("Tapline search", () => {
       {
         ...request,
         maxResults: 3,
-        options: { country: "de", freshness: "past_week", spellcheck: false },
+        options: {
+          country: "de",
+          spellcheck: false,
+          date_from: "2026-01-01",
+          date_to: "2026-03-31",
+          goggle_url:
+            "https://raw.githubusercontent.com/brave/goggles-quickstart/main/goggles/tech_blogs.goggle",
+        },
       },
       { ...config, baseUrl: "https://proxy.example/tapline/" },
       providerContext,
@@ -91,8 +98,11 @@ describe("Tapline search", () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({
       query: "node abort",
       country: "de",
-      freshness: "past_week",
       spellcheck: "false",
+      date_from: "2026-01-01",
+      date_to: "2026-03-31",
+      goggle_url:
+        "https://raw.githubusercontent.com/brave/goggles-quickstart/main/goggles/tech_blogs.goggle",
     });
     expect(response.results.map((result) => result.url)).toEqual([
       "https://example.org/0",
@@ -100,6 +110,20 @@ describe("Tapline search", () => {
       "https://example.org/2",
     ]);
   });
+
+  it.each([{ date_from: "2026-01-01" }, { date_to: "2026-03-31" }])(
+    "rejects a half-open date range before the request: %o",
+    async (options) => {
+      const calls = stubFetch(() => page);
+      await expect(
+        adapter.search({ ...request, options }, config, providerContext),
+      ).rejects.toMatchObject({
+        code: "INVALID_INPUT",
+        message: expect.stringMatching(/both date_from and date_to/),
+      });
+      expect(calls).toHaveLength(0);
+    },
+  );
 
   it("caps maxResults at one page through the provider limit", async () => {
     stubFetch(() => page);

@@ -382,9 +382,16 @@ Search returns [Brave](https://search.brave.com) web results through
 [Tapline](https://tapline.sh) and caps `maxResults` at 20, one Tapline page.
 Native options include `country` (a lowercase country code such as `us` or
 `de`), `search_language`, `safe_search` (`strict`, `moderate`, or `off`),
-`freshness` (`any`, `past_day`, `past_week`, `past_month`, or `past_year`), and
-`spellcheck`. Each search spends Tapline credits; the
+`freshness` (`any`, `past_day`, `past_week`, `past_month`, or `past_year`), a
+published-date range with `date_from` and `date_to` (`YYYY-MM-DD`, set both),
+`goggle_url` to re-rank results with a [Brave Goggle](https://search.brave.com/goggles),
+and `spellcheck`. Each search spends Tapline credits; the
 [API reference](https://tapline.sh/docs/brave-search) lists the costs.
+
+```sh
+web search "WebAssembly runtimes" --provider tapline \
+  --date-from 2026-01-01 --date-to 2026-03-31
+```
 
 ## You.com
 

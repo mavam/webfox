@@ -42,6 +42,11 @@ const COUNTRIES = [
   "us",
   "za",
 ];
+const publishedDate = (description: string) => ({
+  type: "string",
+  pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+  description,
+});
 
 export const taplineProvider = defineProvider({
   id: "tapline",
@@ -79,6 +84,19 @@ export const taplineProvider = defineProvider({
             enum: ["any", "past_day", "past_week", "past_month", "past_year"],
             description: "Only pages from the past day, week, month, or year.",
           },
+          date_from: publishedDate(
+            "Start of a published-date range as YYYY-MM-DD; requires date_to.",
+          ),
+          date_to: publishedDate(
+            "End of a published-date range as YYYY-MM-DD; requires date_from.",
+          ),
+          goggle_url: {
+            type: "string",
+            pattern:
+              "^https://(raw\\.githubusercontent\\.com/\\S{1,480}\\.goggles?|gist\\.githubusercontent\\.com/\\S{1,480}|gitlab\\.com/\\S{1,480}\\.goggles?)$",
+            description:
+              "Brave Goggle URL that re-ranks results: a .goggle file on raw.githubusercontent.com or gitlab.com, or a gist.githubusercontent.com URL. Goggles that Brave has not indexed are ignored.",
+          },
           spellcheck: {
             type: "boolean",
             description: "Correct misspelt queries (default true).",
@@ -88,7 +106,7 @@ export const taplineProvider = defineProvider({
       },
       promptGuidelines: [
         "Tapline returns ranked Brave web results with page excerpts; use web_contents to read selected sources in full.",
-        "Use Tapline freshness (e.g. 'past_week') for recent results and country for regional results.",
+        "Use Tapline freshness (e.g. 'past_week') for recent results, date_from with date_to for a published-date range, and country for regional results.",
       ],
       retrySafe: true,
     },

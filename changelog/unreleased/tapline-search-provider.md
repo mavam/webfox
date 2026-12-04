@@ -16,6 +16,7 @@ web config default search tapline
 ```
 
 Tapline returns Brave web results and can filter by country, language,
-safe-search level, and freshness.
+safe-search level, freshness, and published-date range. A Brave Goggle URL can
+re-rank the results.
 
 No defaults change unless you select Tapline.

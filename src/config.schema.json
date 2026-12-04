@@ -4101,6 +4101,21 @@
                       ],
                       "description": "Only pages from the past day, week, month, or year."
                     },
+                    "date_from": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "description": "Start of a published-date range as YYYY-MM-DD; requires date_to."
+                    },
+                    "date_to": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "description": "End of a published-date range as YYYY-MM-DD; requires date_from."
+                    },
+                    "goggle_url": {
+                      "type": "string",
+                      "pattern": "^https://(raw\\.githubusercontent\\.com/\\S{1,480}\\.goggles?|gist\\.githubusercontent\\.com/\\S{1,480}|gitlab\\.com/\\S{1,480}\\.goggles?)$",
+                      "description": "Brave Goggle URL that re-ranks results: a .goggle file on raw.githubusercontent.com or gitlab.com, or a gist.githubusercontent.com URL. Goggles that Brave has not indexed are ignored."
+                    },
                     "spellcheck": {
                       "type": "boolean",
                       "description": "Correct misspelt queries (default true)."
