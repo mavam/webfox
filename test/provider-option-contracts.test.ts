@@ -173,6 +173,20 @@ const samples: Array<{
     capability: "research",
     options: { topic: "general", freshness: "month", max_sources: 10 },
   },
+  {
+    provider: "tapline",
+    capability: "search",
+    options: {
+      country: "de",
+      search_language: "de",
+      safe_search: "strict",
+      freshness: "past_week",
+      spellcheck: false,
+      date_from: "2026-01-01",
+      date_to: "2026-03-31",
+      goggle_url: "https://gitlab.com/example/goggles/-/raw/main/docs.goggle",
+    },
+  },
 ];
 
 it.each(samples)(
@@ -212,6 +226,11 @@ it.each([
   ["keenable", "search", { snippet_max_length: 100 }],
   ["sofya", "search", { freshness: "last week" }],
   ["sofya", "research", { max_sources: 50 }],
+  ["tapline", "search", { freshness: "week" }],
+  ["tapline", "search", { country: "Germany" }],
+  ["tapline", "search", { country: "xx" }],
+  ["tapline", "search", { date_from: "01/02/2026", date_to: "2026-03-31" }],
+  ["tapline", "search", { goggle_url: "https://example.com/rules.goggle" }],
   ["perplexity", "search", { search_mode: "invented" }],
   ["openai", "research", { userLocation: { country: "US" } }],
   ["valyu", "research", { tools: { browser_use: { arbitrarySetting: true } } }],

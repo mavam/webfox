@@ -1,5 +1,7 @@
+import { readFile } from "node:fs/promises";
 import { expect, it, vi } from "vitest";
 import { createWebfox } from "../src/index.js";
+import { providers } from "../src/providers/registry.js";
 
 it("validates every lightweight definition and default without loading adapters", () => {
   const fetchMock = vi.fn();
@@ -22,6 +24,22 @@ it("validates every lightweight definition and default without loading adapters"
   } finally {
     vi.unstubAllGlobals();
   }
+});
+it("maps every built-in provider credential in the live smoke workflow", async () => {
+  const workflow = await readFile(
+    new URL("../.github/workflows/live-smoke.yaml", import.meta.url),
+    "utf8",
+  );
+  const mapped = new Set(
+    Array.from(
+      workflow.matchAll(/^\s+([A-Z0-9_]+): \$\{\{ secrets\.\1 \}\}$/gm),
+      (match) => match[1],
+    ),
+  );
+  const names = Object.values(providers).flatMap((provider) =>
+    provider.credentials.map((credential) => credential.environmentVariable),
+  );
+  expect(names.filter((name) => !mapped.has(name))).toEqual([]);
 });
 it("inspects supported providers and exact schemas without loading their SDKs", () => {
   const client = createWebfox({

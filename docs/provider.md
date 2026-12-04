@@ -367,6 +367,32 @@ Sofya calls can take up to 60 seconds, so search, contents, and answers have a
 90-second overall deadline by default. An explicit CLI `--timeout`, library
 `timeoutMs`, or YAML `execution.timeoutMs` takes precedence.
 
+## Tapline
+
+Supports search. Set `TAPLINE_API_KEY`, or configure
+`providers.tapline.credentials.api` with a credential source. No defaults change
+unless you select Tapline.
+
+```sh
+web search "Node.js release notes" --provider tapline --freshness past_month
+web config default search tapline
+```
+
+Search returns [Brave](https://search.brave.com) web results through
+[Tapline](https://tapline.sh) and caps `maxResults` at 20, one Tapline page.
+Native options include `country` (a lowercase country code such as `us` or
+`de`), `search_language`, `safe_search` (`strict`, `moderate`, or `off`),
+`freshness` (`any`, `past_day`, `past_week`, `past_month`, or `past_year`), a
+published-date range with `date_from` and `date_to` (`YYYY-MM-DD`, set both),
+`goggle_url` to re-rank results with a [Brave Goggle](https://search.brave.com/goggles),
+and `spellcheck`. Each search spends Tapline credits; the
+[API reference](https://tapline.sh/docs/brave-search) lists the costs.
+
+```sh
+web search "WebAssembly runtimes" --provider tapline \
+  --date-from 2026-01-01 --date-to 2026-03-31
+```
+
 ## You.com
 
 Supports search. Set `YDC_API_KEY`; the library, CLI, and Pi extension use the

@@ -118,6 +118,7 @@ export interface ProviderConfigMap {
   serpbase: import("./serpbase/types.js").SerpBase;
   serper: import("./serper/types.js").Serper;
   sofya: HttpProvider;
+  tapline: HttpProvider;
   tavily: HttpProvider;
   valyu: HttpProvider;
   youcom: HttpProvider;
