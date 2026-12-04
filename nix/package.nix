@@ -16,7 +16,7 @@ buildNpmPackage {
 
   nodejs = nodejs_24;
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-dNAZ4bQpBX+SbiJxSLhS/awHFYCznvrCcfJd4d5yIqk=";
+  npmDepsHash = "sha256-Ht9371biqpFgTMlRikVDRPokio/N6IeKwIl/SrGIz6M=";
 
   # Root package versions do not affect dependencies. Normalize them in both
   # the fetcher and build so release bumps preserve the dependency cache hash.
