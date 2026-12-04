@@ -77,9 +77,13 @@ async function createSession(
     allowModelNetwork: false,
     refreshOnCreate: false,
   });
-  // Authentication satisfies Pi's preflight only. The stream is replaced below.
+  // Authentication satisfies Pi's preflight only. The stream is replaced below,
+  // so any built-in Anthropic model works; pinning an ID breaks when Pi's
+  // catalog retires it.
   await modelRuntime.setRuntimeApiKey("anthropic", "unused-test-key");
-  const model = modelRuntime.getModel("anthropic", "claude-sonnet-4-5");
+  const model = modelRuntime
+    .getModels()
+    .find((candidate) => candidate.provider === "anthropic");
   if (!model) throw new Error("Missing test model");
   const { session } = await createAgentSession({
     cwd: directory,

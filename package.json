@@ -97,16 +97,16 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8",
-    "@earendil-works/chord": "^1.6.0",
-    "@earendil-works/pi-ai": "^1.6.0",
-    "@earendil-works/pi-coding-agent": "^1.6.0",
-    "@earendil-works/pi-durable": "^1.6.0",
-    "@earendil-works/pi-tui": "^1.6.0",
-    "@types/node": "^26.6.6",
+    "@biomejs/biome": "^2.6.10",
+    "@earendil-works/chord": "^1.8.0",
+    "@earendil-works/pi-ai": "^1.8.0",
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-durable": "^1.8.0",
+    "@earendil-works/pi-tui": "^1.8.0",
+    "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-durable": "^1.6.0",
