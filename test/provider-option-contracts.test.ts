@@ -225,6 +225,7 @@ it.each([
   ["sofya", "research", { max_sources: 50 }],
   ["tapline", "search", { freshness: "week" }],
   ["tapline", "search", { country: "Germany" }],
+  ["tapline", "search", { country: "xx" }],
   ["perplexity", "search", { search_mode: "invented" }],
   ["openai", "research", { userLocation: { country: "US" } }],
   ["valyu", "research", { tools: { browser_use: { arbitrarySetting: true } } }],

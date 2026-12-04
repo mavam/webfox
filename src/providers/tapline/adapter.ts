@@ -18,15 +18,6 @@ import {
 } from "../shared.js";
 
 const DEFAULT_BASE_URL = "https://api.tapline.sh";
-// One page of /v1/brave-search/search holds 20 web results.
-const MAX_RESULTS = 20;
-const FORWARDED_OPTIONS = [
-  "country",
-  "search_language",
-  "safe_search",
-  "freshness",
-  "spellcheck",
-] as const;
 
 export const adapter = {
   async search(
@@ -35,18 +26,14 @@ export const adapter = {
     context: ProviderContext,
   ): Promise<SearchResponse> {
     const apiKey = requireApiKey(config, "api", "Tapline search");
-    const maxResults = Math.max(
-      1,
-      Math.min(MAX_RESULTS, Math.trunc(request.maxResults || 0)),
-    );
-    const options = asRecord(request.options) ?? {};
     const url = new URL(
       joinUrl(config.baseUrl ?? DEFAULT_BASE_URL, "v1/brave-search/search"),
     );
     url.searchParams.set("query", request.query);
-    for (const key of FORWARDED_OPTIONS) {
-      if (options[key] !== undefined)
-        url.searchParams.set(key, String(options[key]));
+    // The runtime validates options against the definition's closed schema,
+    // whose scalar properties map one-to-one to query parameters.
+    for (const [key, value] of Object.entries(request.options ?? {})) {
+      if (value !== undefined) url.searchParams.set(key, String(value));
     }
 
     const payload = asRecord(
@@ -72,13 +59,15 @@ export const adapter = {
     }
 
     const results = entries
-      .map(buildSearchResult)
+      .map(toSearchResult)
       .filter((result): result is SearchResult => result !== undefined);
-    return { results: results.slice(0, maxResults) };
+    // No upstream count parameter: one fixed page, limited locally. The
+    // definition's maxResults limit caps request.maxResults centrally.
+    return { results: results.slice(0, request.maxResults) };
   },
 };
 
-function buildSearchResult(entry: unknown): SearchResult | undefined {
+function toSearchResult(entry: unknown): SearchResult | undefined {
   const record = asRecord(entry);
   const url = text(record?.url);
   if (!record || !url) return undefined;
@@ -87,12 +76,16 @@ function buildSearchResult(entry: unknown): SearchResult | undefined {
     url: _url,
     description,
     description_html: _descriptionHtml,
-    ...metadata
+    ...rest
   } = record;
+  // Brave rows carry dozens of always-present, mostly null rich-result slots.
+  const metadata = Object.fromEntries(
+    Object.entries(rest).filter(([, value]) => value !== null),
+  );
   return {
     title: text(title),
     url,
     snippet: trimSnippet(text(description)),
-    metadata,
+    ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
   };
 }

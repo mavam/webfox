@@ -1,11 +1,52 @@
 import { defineProvider } from "../definition.js";
 
-// Wire names follow the Brave search endpoint:
-// https://api.tapline.sh/openapi.json (GET /v1/brave-search/search)
+// Wire names and enums follow GET /v1/brave-search/search in
+// https://api.tapline.sh/openapi.json.
+const COUNTRIES = [
+  "ar",
+  "at",
+  "au",
+  "be",
+  "br",
+  "ca",
+  "ch",
+  "cl",
+  "cn",
+  "de",
+  "dk",
+  "es",
+  "fi",
+  "fr",
+  "gb",
+  "gr",
+  "hk",
+  "id",
+  "in",
+  "it",
+  "jp",
+  "kr",
+  "mx",
+  "my",
+  "nl",
+  "no",
+  "nz",
+  "ph",
+  "pl",
+  "pt",
+  "ru",
+  "sa",
+  "se",
+  "sg",
+  "tr",
+  "tw",
+  "us",
+  "za",
+];
+
 export const taplineProvider = defineProvider({
   id: "tapline",
   label: "Tapline",
-  docsUrl: "https://tapline.sh",
+  docsUrl: "https://tapline.sh/docs/brave-search",
   local: false,
   credentials: [{ name: "api", environmentVariable: "TAPLINE_API_KEY" }],
   fields: ["credentials", "baseUrl", "options"],
@@ -19,9 +60,9 @@ export const taplineProvider = defineProvider({
         properties: {
           country: {
             type: "string",
-            pattern: "^[a-z]{2}$",
+            enum: COUNTRIES,
             description:
-              "Two-letter lowercase country code to search from, e.g. 'us' (default) or 'de'.",
+              "Lowercase country code to search from, e.g. 'us' (default) or 'de'.",
           },
           search_language: {
             type: "string",

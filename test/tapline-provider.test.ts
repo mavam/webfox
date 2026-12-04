@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebfox } from "../src/index.js";
 import { PACKAGE_VERSION } from "../src/package-metadata.js";
 import { adapter } from "../src/providers/tapline/adapter.js";
+import { jsonResponse, stubFetch } from "./fetch-stub.js";
 
 const payload = {
   results: [
@@ -11,15 +12,25 @@ const payload = {
       description: "AbortSignal docs",
       description_html: "<strong>AbortSignal</strong> docs",
       published_at: "2026-01-15T10:30:00Z",
+      deep_links: null,
+      movie: null,
     },
     {
       title: "Long",
       url: "https://example.org/",
       description: "x".repeat(900),
+      rating: null,
     },
     { title: "No URL", description: "dropped" },
   ],
   pagination: { next_cursor: "abc" },
+};
+const page = {
+  results: Array.from({ length: 25 }, (_, i) => ({
+    title: `R${i}`,
+    url: `https://example.org/${i}`,
+    description: "d",
+  })),
 };
 const request = {
   capability: "search",
@@ -30,55 +41,50 @@ const config = { credentials: { api: "test-key" } };
 const providerContext = { cwd: process.cwd() };
 afterEach(() => vi.unstubAllGlobals());
 
-function stubFetch(response: () => Response) {
-  const fetch = vi.fn().mockImplementation(async () => response());
-  vi.stubGlobal("fetch", fetch);
-  return fetch;
-}
-
 describe("Tapline search", () => {
   it("gets Brave results with X-API-Key and maps snippets and metadata", async () => {
-    const fetch = stubFetch(() => Response.json(payload));
+    const calls = stubFetch(() => payload);
 
     const response = await adapter.search(request, config, providerContext);
 
-    const [url, init] = fetch.mock.calls[0];
-    expect(url).toBe(
-      "https://api.tapline.sh/v1/brave-search/search?query=node+abort",
-    );
-    expect(init.method).toBe("GET");
-    expect(init.headers["X-API-Key"]).toBe("test-key");
-    expect(init.headers["User-Agent"]).toBe(`webfox/${PACKAGE_VERSION}`);
-    expect(response.results.map((r) => [r.url, r.snippet])).toEqual([
-      ["https://nodejs.org/api/globals.html", "AbortSignal docs"],
-      ["https://example.org/", `${"x".repeat(299)}…`],
-    ]);
-    expect(response.results[0].metadata).toEqual({
-      published_at: "2026-01-15T10:30:00Z",
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({
+      url: "https://api.tapline.sh/v1/brave-search/search?query=node+abort",
+      method: "GET",
+      headers: {
+        "x-api-key": "test-key",
+        "user-agent": `webfox/${PACKAGE_VERSION}`,
+      },
     });
+    expect(response.results).toEqual([
+      {
+        title: "Node.js",
+        url: "https://nodejs.org/api/globals.html",
+        snippet: "AbortSignal docs",
+        metadata: { published_at: "2026-01-15T10:30:00Z" },
+      },
+      {
+        title: "Long",
+        url: "https://example.org/",
+        snippet: `${"x".repeat(299)}…`,
+      },
+    ]);
   });
 
-  it("caps results at 20 and forwards native options", async () => {
-    const many = {
-      results: Array.from({ length: 25 }, (_, i) => ({
-        title: `R${i}`,
-        url: `https://example.org/${i}`,
-        description: "d",
-      })),
-    };
-    const fetch = stubFetch(() => Response.json(many));
+  it("forwards native options and limits one page locally", async () => {
+    const calls = stubFetch(() => page);
 
     const response = await adapter.search(
       {
         ...request,
-        maxResults: 80,
+        maxResults: 3,
         options: { country: "de", freshness: "past_week", spellcheck: false },
       },
       { ...config, baseUrl: "https://proxy.example/tapline/" },
       providerContext,
     );
 
-    const url = new URL(fetch.mock.calls[0][0]);
+    const url = new URL(calls[0].url);
     expect(`${url.origin}${url.pathname}`).toBe(
       "https://proxy.example/tapline/v1/brave-search/search",
     );
@@ -88,24 +94,46 @@ describe("Tapline search", () => {
       freshness: "past_week",
       spellcheck: "false",
     });
-    expect(response.results).toHaveLength(20);
+    expect(response.results.map((result) => result.url)).toEqual([
+      "https://example.org/0",
+      "https://example.org/1",
+      "https://example.org/2",
+    ]);
+  });
+
+  it("caps maxResults at one page through the provider limit", async () => {
+    stubFetch(() => page);
+    const webfox = createWebfox({
+      config: {},
+      env: { TAPLINE_API_KEY: "test-key" },
+    });
+
+    const document = await webfox.search({
+      provider: "tapline",
+      queries: ["node abort"],
+      maxResults: 80,
+    });
+
+    const [result] = document.results;
+    if (!result?.ok) throw new Error("expected a successful search");
+    expect(result.value.results).toHaveLength(20);
   });
 
   it("reports HTTP and shape failures", async () => {
     stubFetch(() =>
-      Response.json(
+      jsonResponse(
         { code: "insufficient_credits", message: "Not enough credits." },
-        { status: 402 },
+        402,
       ),
     );
     await expect(
       adapter.search(request, config, providerContext),
     ).rejects.toThrow(/HTTP 402\): Not enough credits\./);
-    stubFetch(() => Response.json({}, { status: 401 }));
+    stubFetch(() => jsonResponse({}, 401));
     await expect(
       adapter.search(request, config, providerContext),
     ).rejects.toThrow(/HTTP 401/);
-    stubFetch(() => Response.json({ nope: 1 }));
+    stubFetch(() => ({ nope: 1 }));
     await expect(
       adapter.search(request, config, providerContext),
     ).rejects.toThrow(/invalid search response/);
