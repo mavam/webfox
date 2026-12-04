@@ -1,0 +1,8 @@
+created: 2026-12-04
+title: Tapline search provider
+intro: >-
+  Webfox now searches Brave results through Tapline, with country, language, safe-search,
+  freshness, and published-date filters and Brave Goggles re-ranking.
+source:
+  mode: sync-stable-queue
+  previous_stable: v4.12.0
