@@ -128,6 +128,7 @@ Use different providers for different tasks:
 | ------------ | :----: | :------: | :----: | :------: |
 | [Brave]      |   ✔︎    |          |   ✔︎    |    ✔︎     |
 | [Cloudflare] |        |    ✔︎     |        |          |
+| [Context.dev] |   ✔︎    |    ✔︎     |        |          |
 | [Custom]     |   ✔︎    |    ✔︎     |   ✔︎    |    ✔︎     |
 | [Exa]        |   ✔︎    |    ✔︎     |   ✔︎    |    ✔︎     |
 | [Firecrawl]  |   ✔︎    |    ✔︎     |   ✔︎    |          |
@@ -148,6 +149,7 @@ Use different providers for different tasks:
 
 [Brave]: ./docs/provider.md#brave
 [Cloudflare]: ./docs/provider.md#cloudflare
+[Context.dev]: ./docs/provider.md#contextdev
 [Custom]: ./docs/provider.md#custom
 [Exa]: ./docs/provider.md#exa
 [Firecrawl]: ./docs/provider.md#firecrawl
