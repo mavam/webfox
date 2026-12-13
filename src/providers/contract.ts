@@ -105,6 +105,7 @@ export type {
 export interface ProviderConfigMap {
   brave: HttpProvider;
   cloudflare: import("./cloudflare/types.js").Cloudflare;
+  context: HttpProvider;
   custom: import("./custom/types.js").Custom;
   exa: HttpProvider;
   firecrawl: HttpProvider;

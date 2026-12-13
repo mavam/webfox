@@ -39,6 +39,31 @@ Supports page extraction through Cloudflare Browser Rendering. Set both
 web contents https://example.com --provider cloudflare
 ```
 
+## Context.dev
+
+Supports search and Markdown page extraction. Set `CONTEXT_DEV_API_KEY`, or
+configure `providers.context.credentials.api` with a credential source. No
+defaults change unless you select Context.dev.
+
+```sh
+web search "Node.js cancellation" --provider context
+web contents https://nodejs.org/api/globals.html --provider context
+web config default search context
+```
+
+Search enables query-relevant Highlights by default and retains the complete
+passages in result metadata. When Highlights are unavailable, snippets use the
+search descriptions and metadata records the Highlights status. Search is
+limited to 500 characters and 100 results; domain filters and relative freshness
+windows are supported. Set `highlightsOptions.enabled` to `false` to use only
+basic descriptions.
+
+Search, Highlights and page extraction use your Context.dev account credits.
+See the [API reference](https://docs.context.dev/api-reference) and
+[credit usage](https://docs.context.dev/account/credits). Contents returns page
+Markdown; `mainContentOnly`, `includeLinks` and `includeImages` control extraction.
+Failed credentials do not trigger anonymous search or another provider.
+
 ## Custom
 
 Connect your own command for any of the four capabilities. Configure

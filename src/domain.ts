@@ -8,6 +8,7 @@ export type Capability = (typeof CAPABILITIES)[number];
 export const PROVIDER_IDS = [
   "brave",
   "cloudflare",
+  "context",
   "custom",
   "exa",
   "firecrawl",

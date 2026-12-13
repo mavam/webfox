@@ -1,5 +1,6 @@
 import { braveProvider } from "./brave/definition.js";
 import { cloudflareProvider } from "./cloudflare/definition.js";
+import { contextProvider } from "./context/definition.js";
 import { customProvider } from "./custom/definition.js";
 import { exaProvider } from "./exa/definition.js";
 import { firecrawlProvider } from "./firecrawl/definition.js";
@@ -21,6 +22,7 @@ import { youcomProvider } from "./youcom/definition.js";
 export const providers = {
   brave: braveProvider,
   cloudflare: cloudflareProvider,
+  context: contextProvider,
   custom: customProvider,
   exa: exaProvider,
   firecrawl: firecrawlProvider,
